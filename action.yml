@@ -1,0 +1,22 @@
+name: Redactmark
+description: Fail the build when a file holds a password, key, card number or Social Security number. Files stay on the build machine.
+author: Redactmark
+branding:
+  icon: shield
+  color: blue
+inputs:
+  path:
+    description: Files or folders to check, one on each line.
+    default: '.'
+  preset:
+    description: 'What to look for: code (passwords, keys, card and Social Security numbers), standard, recruiter, finance, or one of your own from redactmark.yml.'
+    default: code
+  types:
+    description: 'A list of your own in place of the preset, such as password,ssn,email.'
+    default: ''
+  changed-only:
+    description: 'true checks only the lines added by a pull request or push. Other runs, such as scheduled ones, check everything.'
+    default: 'false'
+runs:
+  using: node24
+  main: main.mjs

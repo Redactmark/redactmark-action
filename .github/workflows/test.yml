@@ -1,0 +1,52 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: node --test test/*.test.mjs
+      # Written here, so that the made-up password is not in the repository.
+      - run: |
+          mkdir "made up"
+          printf 'DB_%s=%s\n' PASSWORD copper-Lantern-91 > "made up/.env"
+          printf 'port = 5432\n' > "made up/app.py"
+      - id: found
+        continue-on-error: true
+        uses: ./
+        with: { path: made up }
+      - id: clean
+        uses: ./
+        with: { path: made up/app.py }
+      - id: odd
+        continue-on-error: true
+        uses: ./
+        with:
+          path: '$(touch pwned) `touch pwned` & echo x > pwned'
+          preset: "code' ; touch pwned #"
+      - name: Each run ended as it should
+        env:
+          GOT: ${{ steps.found.outcome }} ${{ steps.clean.outcome }} ${{ steps.odd.outcome }}
+        run: |
+          test "$GOT" = "failure success failure"
+          test ! -e pwned
+  this-repository:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with: { changed-only: true }
