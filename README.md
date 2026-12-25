@@ -76,6 +76,7 @@ Everything Claude Code sends to Claude from then on is searched on the build mac
 
 - `redactmark.yml` is part of the project, so a pull request can change it. It can add kinds to look for, but passwords, keys, card and Social Security numbers stay on unless this step sets `types` or `preset`. What it allows still counts, and the log says when the pull request changed it. Have changes to that file approved, for example with a CODEOWNERS file.
 - If the guard can't start, the build fails, and later steps can't send anything to Claude.
+- With a Claude Pro or Max plan, use `claude_code_oauth_token` in place of `anthropic_api_key`. The API credit that comes with a Claude plan [doesn't cover Anthropic's action](https://support.claude.com/en/articles/17154008), which then says "Credit balance is too low".
 - With the guard, Anthropic's action no longer starts in auto mode, so Claude can only use the tools you allow in `claude_args`. That is what the action does whenever requests go through another address.
 - The guard doesn't see what a command sends somewhere by itself, such as an upload, or what goes to connected tools (MCP).
 - It works with Claude's own API, not with Amazon Bedrock, Google Cloud or Microsoft Foundry.
