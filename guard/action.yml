@@ -14,6 +14,12 @@ inputs:
   report-only:
     description: 'true sends everything and lists what was found. For trying it out.'
     default: 'false'
+  hide:
+    description: 'true gives Claude labels such as [SSN 1] in place of private details, and the review carries on. Needs license-key.'
+    default: 'false'
+  license-key:
+    description: 'Your Redactmark Pro key, for hide. Keep it in a secret.'
+    default: ''
   allow-pictures:
     description: 'true sends pictures and PDFs too, without a search. Otherwise they stop Claude Code.'
     default: 'false'

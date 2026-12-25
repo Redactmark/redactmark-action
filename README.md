@@ -72,6 +72,8 @@ Everything Claude Code sends to Claude from then on is searched on the build mac
 | `preset` | | What to look for, as above. Without it: `code`, and what `redactmark.yml` adds |
 | `types` | | A list of your own in place of the preset |
 | `report-only` | `false` | `true` sends everything and lists what was found. Start with this to see what your project would run into |
+| `hide` | `false` | `true` gives Claude labels in place of private details, and the review carries on. Needs Pro. See below |
+| `license-key` | | Your Pro key, for `hide` |
 | `allow-pictures` | `false` | `true` sends pictures and PDFs, which aren't searched. Otherwise they stop Claude Code |
 
 - `redactmark.yml` is part of the project, so a pull request can change it. It can add kinds to look for, but passwords, keys, card and Social Security numbers stay on unless this step sets `types` or `preset`. What it allows still counts, and the log says when the pull request changed it. Have changes to that file approved, for example with a CODEOWNERS file.
@@ -83,6 +85,22 @@ Everything Claude Code sends to Claude from then on is searched on the build mac
 - It works with Claude's own API, not with Amazon Bedrock, Google Cloud or Microsoft Foundry.
 - Don't set `ANTHROPIC_BASE_URL` on the Claude step itself: requests would go past the guard. If your company has its own address for Claude, set it for the whole job, and the guard passes requests on to it.
 - On Windows, Anthropic's action doesn't install Claude Code. Install it with npm, and give its path in `path_to_claude_code_executable`.
+
+### Hide the details and carry on
+
+```yaml
+      - uses: Redactmark/redactmark-action/guard@v1
+        with:
+          hide: true
+          license-key: ${{ secrets.REDACTMARK_LICENSE_KEY }}
+```
+
+Claude gets a label such as `[SSN 1]` in place of the number, and the review carries on. The log lists what was hidden. Claude's answer keeps the labels, so the real value doesn't end up in a comment.
+
+- It needs [Redactmark Pro](https://redactmark.app/pricing/), and works in your own projects. A build doesn't use up one of your devices. In an organization's repository, hiding needs Teams, which isn't on sale yet. Stopping stays free everywhere.
+- What can't be hidden still stops Claude Code: pictures, PDFs, and values in a form such as base64.
+- Use it for reviews. Claude can't change a line with a hidden value in it. If it writes a label over the real value in a file, the build fails, so stop later steps from committing after a failure.
+- Without a working key the step fails, and nothing is sent to Claude. Pull requests from forks don't get your secrets, so they have no key.
 
 ## If it's a false alarm
 

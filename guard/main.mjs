@@ -25,13 +25,24 @@ async function main() {
   const args = ['run', `--listen=${file}`];
   if (input('types')) args.push(`--types=${input('types')}`);
   else if (input('preset')) args.push(`--preset=${input('preset')}`);
-  if (onOff('report-only', input('report-only'))) args.push('--report');
+  const hide = onOff('hide', input('hide'));
+  const report = onOff('report-only', input('report-only'));
+  if (hide && report) throw new Stop('hide and report-only are both true. hide keeps private details from Claude, and report-only sends them. Use one of the two.');
+  if (report) args.push('--report');
+  if (hide) args.push('--hide');
   if (onOff('allow-pictures', input('allow-pictures'))) args.push('--allow-pictures');
 
+  // Through a pipe, and not in the environment: the commands Claude Code runs could read it there.
+  const own = { ...env };
+  delete own['INPUT_LICENSE-KEY'];
+  delete own.REDACTMARK_LICENSE_KEY;
+  if (hide) own.REDACTMARK_LICENSE_STDIN = '1';
+  if (hide && !input('license-key')) throw new Stop('hide needs a Redactmark Pro key. Put yours in a secret of this repository, and set license-key: ${{ secrets.REDACTMARK_LICENSE_KEY }} on this step. Pull requests from forks get no secrets. Without hide, the guard is free and stops Claude Code instead.');
   const cli = install();
   const out = openSync(log, 'a');
   // On its own, so that it outlives this step.
-  const guard = spawn(process.execPath, [cli, ...args], { detached: true, windowsHide: true, stdio: ['ignore', out, out] });
+  const guard = spawn(process.execPath, [cli, ...args], { detached: true, windowsHide: true, env: own, stdio: [hide ? 'pipe' : 'ignore', out, out] });
+  guard.stdin?.on('error', () => {}).end(input('license-key'));
   closeSync(out);
   let ended = false;
   guard.on('exit', () => (ended = true));
