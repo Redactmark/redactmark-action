@@ -1,3 +1,8 @@
+<a href="https://redactmark.app"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Redactmark/redactmark-action/main/images/logo-dark.svg">
+  <img src="https://raw.githubusercontent.com/Redactmark/redactmark-action/main/images/logo-light.svg" alt="Redactmark" width="237" height="46">
+</picture></a>
+
 # Redactmark for GitHub Actions
 
 This action fails the build when a file holds a password, an API key, a card number or a Social Security number. It reads code, settings files, Word, Excel and PDF files, scans and photos. It's free, needs no key, and your files stay on the build machine.
