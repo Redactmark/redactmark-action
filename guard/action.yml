@@ -1,0 +1,24 @@
+name: Redactmark guard for Claude Code
+description: Check what Claude Code sends to Claude in the steps after this one, and stop it before a password, key, card number or Social Security number goes out.
+author: Redactmark
+branding:
+  icon: shield
+  color: blue
+inputs:
+  preset:
+    description: 'What to look for: code (passwords, keys, card and Social Security numbers), standard, recruiter, finance, or one of your own from redactmark.yml. Without it: code, and what redactmark.yml adds.'
+    default: ''
+  types:
+    description: 'A list of your own in place of the preset, such as password,ssn,email.'
+    default: ''
+  report-only:
+    description: 'true sends everything and lists what was found. For trying it out.'
+    default: 'false'
+  allow-pictures:
+    description: 'true sends pictures and PDFs too, without a search. Otherwise they stop Claude Code.'
+    default: 'false'
+runs:
+  using: node24
+  main: main.mjs
+  post: post.mjs
+  post-if: always()

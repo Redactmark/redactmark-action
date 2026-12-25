@@ -55,3 +55,17 @@ export function since({ name, event, sha, git }) {
   }
   return { note: 'This run has no changes to compare, so everything is checked.' };
 }
+
+/**
+ * A pull request can change what is allowed, and the build follows it. So the log says when it did.
+ * Gives the sentence, or null when there is nothing to say.
+ */
+export function changedRules({ name, event, sha, git }) {
+  if (name !== 'pull_request' && name !== 'pull_request_target') return null;
+  // This event checks out the branch the pull request goes into, unless the workflow says otherwise.
+  if (name === 'pull_request_target' && git('rev-parse', 'HEAD') === sha) return null;
+  const from = since({ name, event, sha, git });
+  const files = from.commit ? git('diff', '--name-only', '--relative', from.commit, 'HEAD', '--', 'redactmark.yml', '.redactmark.json') : null;
+  if (files === null) return 'Could not tell whether this pull request changes redactmark.yml, which says what is allowed. Set fetch-depth: 0 on the checkout step to find out.';
+  return files ? `This pull request changes ${files.split(/\r?\n/).join(' and ')}, which says what is allowed. Look at that change before you trust the result.` : null;
+}
