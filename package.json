@@ -2,7 +2,7 @@
   "name": "redactmark-action",
   "private": true,
   "dependencies": {
-    "redactmark": "0.7.0"
+    "redactmark": "0.8.0"
   },
   "license": "MIT"
 }
