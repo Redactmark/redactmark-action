@@ -1,0 +1,8 @@
+{
+  "name": "redactmark-action",
+  "private": true,
+  "dependencies": {
+    "redactmark": "0.6.0"
+  },
+  "license": "MIT"
+}
