@@ -51,6 +51,37 @@ To check two folders:
             config
 ```
 
+## Guard Claude Code in a build
+
+If a job runs Claude Code, put this step before it:
+
+```yaml
+      - uses: actions/checkout@v7
+      - uses: Redactmark/redactmark-action/guard@v1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: Review the changes in this pull request
+          claude_args: --allowedTools "Read,Grep,Glob"
+```
+
+Everything Claude Code sends to Claude from then on is searched on the build machine first: the prompt, the files it reads and the output of commands. When a password, key, card number or Social Security number is in it, that request isn't sent, Claude Code stops, and the build fails. The log names the file and the line, not the value. Steps that run `claude` themselves are covered too.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `preset` | | What to look for, as above. Without it: `code`, and what `redactmark.yml` adds |
+| `types` | | A list of your own in place of the preset |
+| `report-only` | `false` | `true` sends everything and lists what was found. Start with this to see what your project would run into |
+| `allow-pictures` | `false` | `true` sends pictures and PDFs, which aren't searched. Otherwise they stop Claude Code |
+
+- `redactmark.yml` is part of the project, so a pull request can change it. It can add kinds to look for, but passwords, keys, card and Social Security numbers stay on unless this step sets `types` or `preset`. What it allows still counts, and the log says when the pull request changed it. Have changes to that file approved, for example with a CODEOWNERS file.
+- If the guard can't start, the build fails, and later steps can't send anything to Claude.
+- With the guard, Anthropic's action no longer starts in auto mode, so Claude can only use the tools you allow in `claude_args`. That is what the action does whenever requests go through another address.
+- The guard doesn't see what a command sends somewhere by itself, such as an upload, or what goes to connected tools (MCP).
+- It works with Claude's own API, not with Amazon Bedrock, Google Cloud or Microsoft Foundry.
+- Don't set `ANTHROPIC_BASE_URL` on the Claude step itself: requests would go past the guard. If your company has its own address for Claude, set it for the whole job, and the guard passes requests on to it.
+- On Windows, Anthropic's action doesn't install Claude Code. Install it with npm, and give its path in `path_to_claude_code_executable`.
+
 ## If it's a false alarm
 
 The log gives you a command to run on your computer, such as `npx redactmark allow src/app.ts:12`. It adds an exception to `redactmark.yml`. Commit that file, and the next build won't flag it.
