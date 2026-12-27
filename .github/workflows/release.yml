@@ -1,0 +1,21 @@
+# Publishes a release for each new file in releases/. The file's name is the version.
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: ['releases/*.md']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for file in releases/*.md; do
+            version=$(basename "$file" .md)
+            if gh release view "$version" > /dev/null 2>&1; then continue; fi
+            gh release create "$version" --title "$version" --notes-file "$file" --target "$GITHUB_SHA"
+          done
