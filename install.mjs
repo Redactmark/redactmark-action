@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { programPath } from './program.mjs';
 
 const env = process.env;
 
@@ -24,7 +25,9 @@ export function install() {
 
 export const git = (...args) => {
   // Never stop to ask for a password: a build has nobody to answer.
-  const r = spawnSync('git', args, { encoding: 'utf8', env: { ...env, GIT_TERMINAL_PROMPT: '0' } });
+  const program = programPath('git');
+  if (!program) return null;
+  const r = spawnSync(program, args, { encoding: 'utf8', env: { ...env, GIT_TERMINAL_PROMPT: '0' } });
   return r.status === 0 ? r.stdout.trim() : null;
 };
 
